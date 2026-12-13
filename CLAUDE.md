@@ -11,14 +11,14 @@ Página que reúne todos los juegos PWA del usuario (los de `c:\Proyectos\juegos
 
 Todo `acejudo.github.io` es un mismo origen y esta página lo comparte con todos los juegos (y, si algún día pasa a la raíz, quedaría por encima de ellos). Por eso:
 
-- **Service worker con ámbito `./index.html`** (`register('sw.js',{scope:'./index.html'})`), no `/`: así nunca controla las páginas de los juegos. Además, su `fetch` solo responde a los archivos de `FILES`; cualquier otra petición sigue sin tocarla. Al activarse borra solo las cachés `gatojuegos-`. Comprobado en local: guarda los 25 archivos, controla `/index.html` y no controla `/parejas-pwa/`. La raíz `/` no queda controlada (sin conexión hay que entrar por la app instalada, que arranca en `/index.html`).
+- **Service worker con ámbito `./index.html`** (`register('sw.js',{scope:'./index.html'})`), no `/`: así nunca controla las páginas de los juegos. Además, su `fetch` solo responde a los archivos de `FILES`; cualquier otra petición sigue sin tocarla. Al activarse borra solo las cachés `gatojuegos-`. Comprobado en local con 9 juegos: guardaba los 25 archivos (ahora son 27), controla `/index.html` y no controla `/parejas-pwa/`. La raíz `/` no queda controlada (sin conexión hay que entrar por la app instalada, que arranca en `/index.html`).
 - **Manifiesto con `scope` y `start_url` `./index.html`**: los juegos quedan fuera del ámbito de la app instalada, así que se abren en una vista del navegador con botón de cerrar (en iPhone, si estuvieran dentro, no habría forma de volver). Chrome no da errores de instalación ni entrando por `/`.
 - No guarda nada en `localStorage`.
 
 ## Estructura de `index.html`
 
 - **juegos**: la lista `GAMES` (`id`, `repo`, `name`, `line`, `tags`, `desc`, `horiz` si se juega en horizontal, `cat`: dos frases con las que el gato propone ese juego; cortas, que quepan en una línea a 360 px). Orden: de lo más sencillo para peques a lo más largo.
-- **portada**: cuadrícula de `.tile` con icono, nombre y frase. Es flex (no grid) para que la última fila, si queda incompleta, salga centrada; columnas con `--n`: 2 en móvil, 3 desde 560 px y 5 desde 820 px (con 9 juegos, 4 columnas dejarían uno solo). Si cambia el número de juegos, revisa que la última fila no quede con una sola tarjeta en pantalla ancha.
+- **portada**: cuadrícula de `.tile` con icono, nombre y frase. Es flex (no grid) para que la última fila, si queda incompleta, salga centrada; columnas con `--n`: 2 en móvil, 4 desde 560 px y 5 desde 820 px (con 10 juegos: 5 + 5, 4 + 4 + 2; con 3 columnas quedaría uno solo). Si cambia el número de juegos, revisa que la última fila no quede con una sola tarjeta en pantalla ancha.
 - **cabecera**: título a la izquierda y gato a la derecha; `.top` deja un hueco de 42 px para que el bocadillo del gato no tape los botones.
 - **ficha**: se abre con `#id` en la dirección (`hashchange`): el Atrás del móvil la cierra y se puede enlazar directamente (`acejudo.github.io/gatojuegos-pwa/#parejas`). Captura, etiquetas, ¡Jugar! (enlace a `/<repo>/`) y compartir. En móvil la captura se limita a `34vh` para que ¡Jugar! se vea sin desplazar.
 - **compartir**: `navigator.share` y, si no hay, copia el enlace.
