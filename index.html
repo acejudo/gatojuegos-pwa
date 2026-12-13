@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WoG4QMdUfnePM4UWLBJfYb9C5znkprK8DvdP+HZX4n0='; style-src 'sha256-NT4y2Makwkn140e0anr6Xhq/LC4C4MwH5/KIP9DVwyA='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1c6e">
+<meta name="description" content="Gatojuegos: juegos sencillos para el móvil, sin anuncios, con un gato que juega contigo. Se instalan como apps y funcionan sin conexión.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Gatojuegos</title>
+<link rel="preload" href="baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Baloo 2 (SIL OFL 1.1, ver OFL-Baloo2.txt), alojada aquí: sin peticiones a Google. Si falta el archivo se usa la fuente del sistema. */
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:400 800;font-display:swap;src:url(baloo2-latin.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#2a1c6e;--bg2:#120c33;--ink:#f3f1ff;--dim:#b3addb;--panel:#1f1850;--edge:rgba(255,255,255,.16);--accent:#ffd93a;--fun:"Baloo 2",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0,rgba(139,77,255,.35),transparent 55%),linear-gradient(175deg,var(--bg),var(--bg2) 70%);background-attachment:fixed;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden} /* con la ficha abierta no se desplaza lo de detrás */
+.wrap{max-width:980px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(4vw,16px) calc(28px + env(safe-area-inset-bottom,0px))}
+a{color:var(--accent)}
+/* cabecera: gato que saluda + título */
+.hero{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+.hero .petw{margin-left:auto} /* gato a la derecha: su bocadillo no tapa los botones de abajo a la izquierda */
+.hero h1{font:800 clamp(40px,10vw,64px)/1 var(--fun);letter-spacing:-.02em;margin:0}
+.hero p{margin:2px 0 0;color:var(--dim)}
+.top{display:flex;gap:8px;margin:42px 0 22px;flex-wrap:wrap} /* hueco para el bocadillo del gato: así no tapa ningún botón */
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--ink);font:700 15px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pill:active{transform:scale(.96)}
+.pill.hot{background:linear-gradient(180deg,#ffe36a,#ffbf1f);color:#2a1a00;border:0}
+/* mascota (igual que en los juegos): data-f elige la cara mostrando u ocultando sus partes */
+.petw{position:relative;flex:none}
+.pet{width:76px;height:76px;cursor:pointer;touch-action:manipulation;transform-origin:50% 90%}
+.pet svg{width:100%;height:100%;display:block;overflow:visible}
+.pet .v{display:none}
+.pet[data-f=idle] :is(.c-eo,.c-mw),.pet[data-f=hello] :is(.c-eh,.c-mo),.pet[data-f=happy] :is(.c-eh,.c-mo),.pet[data-f=sleep] :is(.c-ec,.c-mw,.c-z){display:inline}
+.pet[data-f=angry] .c-an{display:inline}
+.pet[data-f=angry]{animation:hiss .08s linear 10 alternate}
+@keyframes hiss{from{transform:translateX(-1.5px) rotate(-3deg)}to{transform:translateX(1.5px) rotate(3deg)}}
+.pet[data-f=angry] .c-ear{animation:none;transform:rotate(-13deg) translateY(1px)}
+.pet[data-f=angry] .c-ear+.c-ear{transform:rotate(13deg) translateY(1px)}
+.pet .c-ag{transform-box:fill-box;transform-origin:center;animation:throb .45s ease-in-out infinite alternate}
+@keyframes throb{to{transform:scale(1.3)}}
+.pet .c-eo{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.pet .c-ear{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 7s infinite}
+@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(4deg)}}
+.pet.hop{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{30%{transform:translateY(-9px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.pet[data-f=hello]{animation:tilt 1s ease-in-out}
+@keyframes tilt{25%{transform:rotate(-10deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-5deg)}}
+.pet .c-z{animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-8px)}}
+.say{position:absolute;right:2px;top:calc(100% + 6px);z-index:5;background:#f4efff;color:#2a1f5c;font:700 15px/1.2 system-ui,sans-serif;padding:7px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px) scale(.9);transform-origin:calc(100% - 16px) 0;transition:opacity .18s,transform .18s;pointer-events:none}
+.say::before{content:"";position:absolute;right:24px;top:-7px;border:6px solid transparent;border-top:0;border-bottom:7px solid #f4efff}
+.say.on{opacity:1;transform:none}
+.say.link{pointer-events:auto;cursor:pointer} /* cuando propone un juego: tocarlo abre su ficha */
+.say.link::after{content:" ›";font-weight:800}
+/* cuadrícula de juegos */
+h2{font:800 28px/1.1 var(--fun);margin:0 0 12px}
+.games{--n:2;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 0 34px;padding:0;list-style:none} /* flex y no grid: así la última fila, si queda incompleta, sale centrada */
+.games li{flex:0 0 calc((100% - (var(--n) - 1)*12px)/var(--n))}
+@media(min-width:560px){.games{--n:3}}
+@media(min-width:820px){.games{--n:5}} /* 9 juegos: 5 + 4 centrados (con 4 columnas quedaría uno solo) */
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;height:100%;padding:16px 10px 14px;border-radius:20px;border:1px solid var(--edge);background:rgba(255,255,255,.07);color:var(--ink);text-align:center;cursor:pointer;font:inherit;transition:transform .15s,background .15s}
+.tile:hover{background:rgba(255,255,255,.12)}
+.tile:active{transform:scale(.96)}
+.tile:focus-visible,.pill:focus-visible,.ib:focus-visible,.big:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tile img{width:76px;height:76px;border-radius:20px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.tile b{font:800 21px/1.05 var(--fun)}
+.tile span{font-size:13.5px;line-height:1.3;color:var(--dim)}
+/* instalar */
+.box{background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:22px;padding:18px;margin-bottom:22px}
+.box p{margin:0 0 10px;color:var(--dim)}
+.tabs{display:flex;gap:6px;margin:4px 0 14px}
+.tab{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--edge);background:rgba(255,255,255,.07);color:var(--ink);font:700 15px system-ui,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{border-color:var(--accent);background:rgba(255,217,58,.16)}
+ol.steps{margin:0 0 12px;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:4px 0 10px 44px;min-height:40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#2a1a00;font:800 18px/32px var(--fun);text-align:center}
+.ico{display:inline-block;vertical-align:-4px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.note{font-size:14px;color:var(--dim);border-top:1px solid var(--edge);padding-top:12px;margin-top:4px}
+.note b{color:var(--ink)}
+details{border-top:1px solid var(--edge);padding:10px 0 0;margin-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p{font-size:14px;margin:8px 0 0}
+footer{text-align:center;color:var(--dim);font-size:13.5px;padding:6px 0 0}
+/* ficha de un juego */
+.veil{position:fixed;inset:0;z-index:30;background:rgba(5,3,20,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:12px}
+.sheet{position:relative;width:min(760px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--edge);border-radius:26px;padding:20px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.shot{width:min(260px,40vw);border-radius:18px;border:1px solid var(--edge);box-shadow:0 10px 26px rgba(0,0,0,.45);display:block}
+.shot.wide{width:min(420px,100%)}
+.sheet.horiz{grid-template-columns:1fr}
+.sheet.horiz .shot{justify-self:center;margin-top:44px} /* que la X de cerrar no tape la captura apaisada */
+.head{display:flex;align-items:center;gap:12px;margin:0 44px 10px 0}
+.head img{width:56px;height:56px;border-radius:16px}
+.head h3{font:800 34px/1 var(--fun);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.chips li{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.1);color:var(--ink)}
+.desc p{margin:0 0 10px;color:#dcd8f5}
+.acts{display:flex;gap:8px;margin:4px 0 14px}
+.big{flex:1;display:flex;align-items:center;justify-content:center;height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffe36a,#ffbf1f);color:#2a1a00;font:800 22px var(--fun);text-decoration:none;cursor:pointer;box-shadow:0 5px 0 #b37d00}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b37d00}
+.ib{flex:none;width:54px;height:54px;border-radius:16px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%}
+.small{font-size:14px;color:var(--dim);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:#2a2166;border:1px solid var(--edge);padding:10px 16px;border-radius:14px;transition:.25s;z-index:40;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){
+  .sheet{grid-template-columns:1fr;padding:18px 16px;gap:14px}
+  .shot{width:auto;max-width:62vw;max-height:34vh;justify-self:center} /* que ¡Jugar! se vea sin desplazar */
+  .shot.wide{width:100%;max-width:none;max-height:none}
+}
+@media(max-width:374px){.pill{padding:0 12px;gap:6px;font-size:14px}.tile img{width:64px;height:64px}.pet{width:62px;height:62px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important;scroll-behavior:auto!important}.pet,.pet *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div><h1>Gatojuegos</h1><p id="count">Juegos para el móvil, sin anuncios</p></div>
+    <div class="petw">
+      <div class="pet" id="pet" data-f="idle" role="img" aria-label="El gato de Gatojuegos">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <g class="c-ear"><path d="M9 30 13 5 30 17z" fill="#f4efff"/><path d="M13 25 15 11 25 18z" fill="#ffadc6"/></g>
+          <g class="c-ear"><path d="M55 30 51 5 34 17z" fill="#f4efff"/><path d="M51 25 49 11 39 18z" fill="#ffadc6"/></g>
+          <ellipse cx="32" cy="37" rx="25" ry="21" fill="#f4efff"/>
+          <g fill="#ffadc6" opacity=".55"><circle cx="15" cy="44" r="4"/><circle cx="49" cy="44" r="4"/></g>
+          <path d="M1 38h11M2 45l10-2.5M63 38H52M62 45l-10-2.5" stroke="#b9b0dc" stroke-width="1.4" stroke-linecap="round"/>
+          <g class="v c-eo" fill="#2a1f5c"><ellipse cx="23" cy="35" rx="3.4" ry="4.4"/><ellipse cx="41" cy="35" rx="3.4" ry="4.4"/><circle cx="24.3" cy="33.3" r="1.2" fill="#fff"/><circle cx="42.3" cy="33.3" r="1.2" fill="#fff"/></g>
+          <path class="v c-eh" d="M19 37q4-6 8 0M37 37q4-6 8 0" fill="none" stroke="#2a1f5c" stroke-width="2.6" stroke-linecap="round"/>
+          <path class="v c-ec" d="M19 35q4 4 8 0M37 35q4 4 8 0" fill="none" stroke="#2a1f5c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M29.8 41h4.4l-2.2 2.6z" fill="#ff7fa3"/>
+          <path class="v c-mw" d="M27 45q2.5 3 5 0q2.5 3 5 0" fill="none" stroke="#2a1f5c" stroke-width="1.8" stroke-linecap="round"/>
+          <path class="v c-mo" d="M26.5 45q5.5 9 11 0z" fill="#ff6f91" stroke="#2a1f5c" stroke-width="1.6" stroke-linejoin="round"/>
+          <g class="v c-an"><path d="M19.5 32.5 26.5 35.2Q26.5 39.5 23 39.5 19.5 39.5 19.5 35z M44.5 32.5 37.5 35.2Q37.5 39.5 41 39.5 44.5 39.5 44.5 35z" fill="#2a1f5c"/><path d="M16.5 28.5l10 4M47.5 28.5l-10 4" stroke="#2a1f5c" stroke-width="2.6" stroke-linecap="round"/><path d="M25.5 46.5q6.5-4 13 0q-1.5 5.5-6.5 5.5t-6.5-5.5z" fill="#2a1f5c" stroke="#2a1f5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M27.6 45.6l1.3 3 1.2-3.6zM36.4 45.6l-1.3 3-1.2-3.6z" fill="#fff"/><path class="c-ag" d="M-1 17q3 .5 3-2.5M7 17q-3 .5-3-2.5M-1 21q3-.5 3 2.5M7 21q-3-.5-3 2.5" fill="none" stroke="#ff4d5e" stroke-width="2.2" stroke-linecap="round"/></g>
+          <text class="v c-z" x="51" y="9" fill="#cfc8ff" font-size="13" font-weight="800" font-family="system-ui,sans-serif">z</text>
+        </svg>
+      </div>
+      <div class="say" id="say" role="button"></div>
+    </div>
+  </header>
+  <nav class="top">
+    <a class="pill hot" href="#instalar"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar en el móvil</a>
+    <button class="pill" id="bShare"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></svg>Compartir</button>
+  </nav>
+
+  <main>
+    <h2>Elige un juego</h2>
+    <ul class="games" id="games"></ul>
+
+    <section class="box" id="instalar">
+      <h2>Instalar en el móvil</h2>
+      <p>Cada juego se puede instalar como una app: tendrá su icono en la pantalla de inicio, se abrirá a pantalla completa y funcionará sin conexión. Abre el juego que quieras y sigue estos pasos:</p>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tIos" aria-controls="pIos">iPhone / iPad</button>
+        <button class="tab" role="tab" id="tAnd" aria-controls="pAnd">Android</button>
+      </div>
+      <div id="pIos" role="tabpanel" aria-labelledby="tIos">
+        <ol class="steps">
+          <li>Abre el juego en <b>Safari</b> (es el que mejor funciona).</li>
+          <li>Toca <b>Compartir</b> <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>: en el iPhone está en la barra de abajo (o dentro de <b>⋯</b>); en el iPad, arriba a la derecha.</li>
+          <li>Elige <b>Añadir a pantalla de inicio</b>. Si no aparece, baja hasta el final y toca «Editar acciones». Si sale <b>Abrir como app web</b>, déjalo activado.</li>
+          <li>Toca <b>Añadir</b>. ¡Listo! Ya está con los demás iconos.</li>
+        </ol>
+      </div>
+      <div id="pAnd" role="tabpanel" aria-labelledby="tAnd">
+        <ol class="steps">
+          <li>Abre el juego en <b>Chrome</b>.</li>
+          <li>Si sale el aviso <b>Instalar app</b>, tócalo. Si no, abre el menú <b>⋮</b> (arriba a la derecha) y elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.</li>
+          <li>Toca <b>Instalar</b>. ¡Listo! Ya está con las demás apps.</li>
+        </ol>
+      </div>
+      <p class="note">También puedes instalar <b>Gatojuegos</b> de la misma forma, desde esta página: tendrás un solo icono con todos los juegos. <span id="installHint"></span></p>
+      <button class="pill hot" id="bInstall" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar Gatojuegos</button>
+      <details>
+        <summary>¿Problemas?</summary>
+        <p><b>Abre el juego una vez con conexión</b>: después ya funciona en modo avión.</p>
+        <p><b>La partida instalada empieza de cero</b>: la app guarda su progreso aparte del navegador, y cada móvil o tableta guarda el suyo.</p>
+        <p><b>En el iPhone no suena</b>: comprueba que no esté en silencio (el interruptor del lateral).</p>
+        <p><b>Android antiguo con un error al instalar</b> («Unable to get provider…»): actualiza <b>Chrome</b> y <b>Android System WebView</b> desde Play Store, reinicia y vuelve a instalar. Si no se puede actualizar, en el menú de Chrome usa «Añadir a pantalla de inicio»: se abre con la barra del navegador, pero se juega igual.</p>
+      </details>
+    </section>
+  </main>
+  <footer>Sin anuncios, sin registro y sin recoger datos: las partidas se guardan solo en tu móvil.</footer>
+</div>
+
+<div class="veil" id="veil" hidden>
+  <article class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="gName">
+    <button class="ib x" id="bClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <img class="shot" id="gShot" alt="">
+    <div>
+      <div class="head"><img id="gIcon" alt=""><h3 id="gName"></h3></div>
+      <ul class="chips" id="gTags"></ul>
+      <div class="acts">
+        <a class="big" id="gPlay" href="#">¡Jugar!</a>
+        <button class="ib" id="gShare" aria-label="Compartir este juego" title="Compartir"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></svg></button>
+      </div>
+      <div class="desc" id="gDesc"></div>
+      <p class="small">¿Lo quieres como app? Ábrelo y <a href="#instalar" id="gHow">sigue los pasos para instalarlo</a>.</p>
+    </div>
+  </article>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- juegos ---------- */
+// Para añadir un juego: una entrada más aquí (cat: dos frases con las que el gato lo propone; que quepan en una línea a 360 px), su icono en iconos/<id>.svg y una captura en capturas/<id>.webp
+// (y las dos rutas en FILES de sw.js). repo es la carpeta en acejudo.github.io/<repo>/.
+const GAMES=[
+  {id:'parejas',cat:['¿Parejas? ¡Tengo memoria de gato!','¿Jugamos a Parejas? Yo no olvido'],repo:'parejas-pwa',name:'Parejas',line:'Encuentra las cartas iguales',tags:['Contra el gato','2 jugadores','Memoria'],
+   desc:['Da la vuelta a dos cartas: si son iguales, te las quedas y vuelves a jugar. Gana quien tenga más parejas.','¡Pero cuidado, que el gato también se acuerda de lo que ve! Va del Gatito, que todo lo olvida, al Gato sabio, que nunca olvida una carta.']},
+  {id:'adivina',cat:['¿Adivinas cuántos dedos saco?','¿Zarpitas? ¡Esta vez gano yo!'],repo:'adivina-pwa',name:'Zarpitas',line:'Adivina cuántos dedos saca el gato',tags:['Contra el gato','Números'],
+   desc:['Unas rondas adivinas tú cuántos dedos saca el gato con sus zarpitas, y te dice «más» o «menos». Otras piensas tú un número y lo adivina él.','Gana quien llegue antes a 5 puntos. ¡Y no le engañes, que se da cuenta!']},
+  {id:'cuadritos',cat:['¿Echamos unos cuadritos?','¡Me encanta cerrar cuadritos!'],repo:'cuadritos-pwa',name:'Cuadritos',line:'Une puntos y cierra cuadritos',tags:['Contra el gato','2 jugadores'],
+   desc:['Por turnos, cada uno traza una raya entre dos puntos vecinos. Quien cierra un cuadrito se lo queda y vuelve a jugar.','Gana quien tenga más cuadritos al final. El gato tiene cuatro niveles, del Gatito al Gato sabio.']},
+  {id:'trasvase',cat:['¿Ordenamos el agua de colores?','¿Un trasvase? Yo no me mojo…'],repo:'trasvase-colores-pwa',name:'Trasvase',line:'Ordena el agua de colores',tags:['Por niveles','Puzle'],
+   desc:['Toca un tubo y luego otro para verter el agua. El agua solo cae sobre su mismo color o en un tubo vacío.','Ordénalos hasta que cada tubo tenga un solo color. Cada pocos niveles aparece un color más.']},
+  {id:'sudoku',cat:['¿Jugamos al sudoku? ¡Me encanta!','¿Un sudoku? Empieza por Gatito'],repo:'sudoku-pwa',name:'Sudoku',line:'El sudoku de siempre, para todas las edades',tags:['Por niveles','Números'],
+   desc:['Coloca los números del 1 al 9 sin repetir en ninguna fila, columna ni cuadrado.','Empieza en el nivel Gatito, con casi todos los números puestos, y sube hasta el Gato sabio.']},
+  {id:'volteo',cat:['¿Un volteo? ¡Te las giro todas!','¿Volteamos unas fichas?'],repo:'volteo-pwa',name:'Volteo',line:'Encierra las fichas y dales la vuelta',tags:['Contra el gato','2 jugadores','Estrategia'],
+   desc:['Coloca tus fichas de forma que encierres en línea las del rival: todas las encerradas se dan la vuelta y pasan a ser tuyas.','Gana quien tenga más fichas cuando ya nadie pueda jugar. Contra el gato hay cinco niveles.']},
+  {id:'encaja',cat:['¿Encajamos unas piezas?','¡Encaja! Soy rapidísimo'],repo:'encaja-pwa',name:'Encaja',line:'Encaja las piezas que caen',tags:['Rapidez'],
+   desc:['Mueve y gira las piezas que caen para completar filas enteras, que desaparecen.','Cada 10 líneas caen más rápido. ¡Que la pila no llegue arriba!']},
+  {id:'arquero',cat:['¿Tiramos con el arco?','¡Arquero! Pon el móvil de lado'],repo:'arquero-pwa',name:'Arquero',line:'Tensa el arco y acierta en la diana',tags:['Por niveles','Se juega en horizontal'],horiz:true,
+   desc:['Arrastra hacia atrás para tensar el arco y suelta para disparar: la dirección marca el ángulo y la distancia, la fuerza.','Acierta en todas las dianas. Luego llegan el viento… y dianas que se mueven.']},
+  {id:'conquista',cat:['¿Echamos una conquista?','¡Soy bueno con los dados!'],repo:'conquista-pwa',name:'Conquista',line:'Conquista el archipiélago por turnos',tags:['Contra la máquina','Estrategia'],
+   desc:['Reparte tus tropas, ataca a tus vecinos tirando los dados y conquista las cinco islas antes que tus rivales.','Para partidas más largas y con calma. El gato general comenta cada batalla.']}
+];
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const url=g=>new URL(`/${g.repo}/`,location.href).href; // los juegos viven en acejudo.github.io/<repo>/
+
+/* ---------- portada ---------- */
+// Todo se pinta con createElement y textContent: nada de HTML como texto.
+$('count').textContent=`${GAMES.length} juegos para el móvil, sin anuncios`;
+$('games').replaceChildren(...GAMES.map(g=>{
+  const li=el('li'),b=el('button','tile'),img=el('img');
+  img.src=`iconos/${g.id}.svg`;img.alt='';img.width=img.height=76;
+  b.append(img,el('b','',g.name),el('span','',g.line));b.dataset.id=g.id;b.setAttribute('aria-label',`${g.name}: ${g.line}`);
+  li.append(b);return li;
+}));
+$('games').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)location.hash=b.dataset.id});
+
+/* ---------- ficha de un juego ---------- */
+// Se abre con #id en la dirección: el botón Atrás del móvil la cierra y se puede enlazar directamente (acejudo.github.io/gatojuegos-pwa/#parejas).
+let last=null;
+function open(g){
+  const sh=$('sheet');sh.classList.toggle('horiz',!!g.horiz);
+  $('gShot').src=`capturas/${g.id}.webp`;$('gShot').alt=`Captura de ${g.name}`;$('gShot').classList.toggle('wide',!!g.horiz);
+  $('gIcon').src=`iconos/${g.id}.svg`;$('gName').textContent=g.name;
+  $('gTags').replaceChildren(...g.tags.map(t=>el('li','',t)));
+  $('gDesc').replaceChildren(...g.desc.map(t=>el('p','',t)));
+  $('gPlay').href=url(g);$('gShare').dataset.id=g.id;
+  if($('veil').hidden)last=document.activeElement;
+  $('veil').hidden=false;document.body.classList.add('lock');sh.scrollTop=0;$('gPlay').focus({preventScroll:true});
+  petSay('happy',pick(['¡Buena elección!','¡Ese me encanta!','¡A jugar!','¡Miau, qué bien!']),1400);
+}
+function close(){if($('veil').hidden)return;$('veil').hidden=true;document.body.classList.remove('lock');if(last&&last.focus)last.focus({preventScroll:true})}
+function route(){
+  const id=decodeURIComponent(location.hash.slice(1)),g=GAMES.find(x=>x.id===id);
+  if(g)open(g);else{close();if(id==='instalar')$('instalar').scrollIntoView()}
+}
+// Cerrar vuelve atrás en el historial si la ficha se abrió desde aquí; si se llegó con el enlace directo, solo quita el #.
+let opened=false;
+addEventListener('hashchange',()=>{opened=true;route()});
+function back(){if(opened&&history.length>1)history.back();else{history.replaceState(null,'',location.pathname+location.search);close()}}
+$('bClose').addEventListener('click',back);
+$('veil').addEventListener('click',e=>{if(e.target.id==='veil')back()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden)back()});
+$('gHow').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);close();opened=false;$('instalar').scrollIntoView()});
+
+/* ---------- compartir ---------- */
+// En el móvil abre el menú de compartir del sistema; si no lo hay, copia el enlace.
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+async function share(title,text,link){
+  try{if(navigator.share){await navigator.share({title,text,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(link);toast('Enlace copiado: '+link)}catch(e){toast(link)}
+}
+$('bShare').addEventListener('click',()=>share('Gatojuegos','Juegos para el móvil, sin anuncios y con un gato que juega contigo',new URL('./',location.href).href));
+$('gShare').addEventListener('click',e=>{const g=GAMES.find(x=>x.id===e.currentTarget.dataset.id);if(g)share(g.name,`${g.name}: ${g.line}`,url(g))});
+
+/* ---------- instalar ---------- */
+// Se muestra primero la pestaña del sistema que se está usando. En Chrome (Android y ordenador) aparece además
+// un botón que abre el diálogo de instalación de Gatojuegos.
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function tab(which){
+  for(const[t,p,on]of[['tIos','pIos',which==='ios'],['tAnd','pAnd',which==='and']]){$(t).setAttribute('aria-selected',String(on));$(p).hidden=!on}
+}
+tab(ios?'ios':'and');
+$('tIos').addEventListener('click',()=>tab('ios'));
+$('tAnd').addEventListener('click',()=>tab('and'));
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone)$('installHint').textContent='(Ya lo tienes instalado: ¡bien hecho!)';
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('bInstall').hidden=false});
+$('bInstall').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('bInstall').hidden=true});
+addEventListener('appinstalled',()=>{$('bInstall').hidden=true;petSay('happy','¡Instalado! Miau',2000)});
+
+/* ---------- gato ---------- */
+// Saluda, propone juegos cada pocos segundos, se alegra al elegir uno, se duerme si nadie hace nada y, si lo tocas 4 veces muy seguidas, bufa y se enfada.
+let petT=0,sayT=0,napT=0;
+function petSay(face,msg,ms=1800){
+  const p=$('pet'),b=$('say');
+  b.classList.remove('link');delete b.dataset.id; // solo talk() lo convierte en enlace a un juego
+  p.dataset.f=face;p.classList.remove('hop');
+  if(face==='happy'){void p.offsetWidth;p.classList.add('hop')}
+  clearTimeout(petT);petT=setTimeout(()=>{p.dataset.f='idle';p.classList.remove('hop')},ms);
+  clearTimeout(sayT);
+  if(msg){b.textContent=msg;b.classList.add('on');sayT=setTimeout(()=>b.classList.remove('on'),ms*2)} // el texto se queda el doble que la cara
+  else b.classList.remove('on');
+  nap();
+}
+function nap(){clearTimeout(napT);napT=setTimeout(()=>{if($('pet').dataset.f==='idle')$('pet').dataset.f='sleep'},40000)}
+addEventListener('pointerdown',e=>{said=0;if($('pet').dataset.f==='sleep'&&!e.target.closest('#pet')){petSay('hello','¡Ay! Me había dormido');chat(5500)}else nap()},true);
+// Charla: cuando se quita el bocadillo, a los 3–5 s el gato propone un juego (ninguno de los 4 últimos).
+// Tocar el bocadillo abre ese juego. Calla con una ficha abierta, si no se le ve o con la pestaña oculta,
+// y tras 8 propuestas sin que nadie toque nada se duerme (el siguiente toque lo despierta y vuelve a hablar).
+const LINES=GAMES.flatMap(g=>g.cat.map(t=>({g,t})));
+let chatT=0,said=0,recent=[],seen=true;
+new IntersectionObserver(([e])=>{seen=e.isIntersecting}).observe($('pet'));
+function chat(ms){clearTimeout(chatT);chatT=setTimeout(talk,ms!==undefined?ms:3000+Math.random()*2000)}
+function talk(){
+  const p=$('pet'),b=$('say');
+  if(p.dataset.f==='sleep')return;
+  if(document.hidden||!$('veil').hidden||!seen||b.classList.contains('on')||p.dataset.f!=='idle')return chat(1500); // ahora no: vuelve a mirar en un rato
+  if(said>=8){p.dataset.f='sleep';return}
+  const x=pick(LINES.filter(l=>!recent.includes(l.g)));recent=[x.g,...recent].slice(0,4);said++;
+  petSay(pick(['hello','happy']),x.t,1800);b.classList.add('link');b.dataset.id=x.g.id;
+  chat(1800*2+3000+Math.random()*2000); // lo que dura el bocadillo + 3–5 s
+}
+$('say').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;if(id)location.hash=id});
+let pats=[],angryT=0;
+$('pet').addEventListener('click',()=>{
+  const n=performance.now();if(n<angryT)return;
+  pats=pats.filter(t=>n-t<1500);pats.push(n);
+  if(pats.length>=4){
+    pats=[];angryT=n+3500;const m=pick(['¡Fffff! ¡Déjame!','¡Ya vale! ¡Fffff!','¡Grrr! ¡Basta ya!']);petSay('angry',m,3500);sndHiss();
+    setTimeout(()=>{const b=$('say');if(b.textContent===m)b.classList.remove('on')},3500);return;
+  }
+  petSay('happy',pick(['¡Miau!','¡Prrr!','¡Miau, miau!']),1400);sndMeow();
+});
+
+/* ---------- sonido (solo al tocar al gato) ---------- */
+// Sintetizado con Web Audio: sin archivos. El contexto se crea en un toque, como piden los móviles.
+let AC=null,OUT=null;
+function audio(){
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();OUT=AC.createGain();OUT.gain.value=.9;OUT.connect(AC.destination)}
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+function sndMeow(){
+  const a=audio();if(!a)return;
+  const t0=a.currentTime,d=.5,o=a.createOscillator(),bp=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(520,t0);o.frequency.linearRampToValueAtTime(820,t0+.13);o.frequency.linearRampToValueAtTime(560,t0+d);
+  bp.type='bandpass';bp.Q.value=5;bp.frequency.setValueAtTime(1700,t0);bp.frequency.linearRampToValueAtTime(2300,t0+.12);bp.frequency.linearRampToValueAtTime(900,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.05);g.gain.setValueAtTime(.5,t0+.3);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(bp);bp.connect(g);g.connect(OUT);o.start(t0);o.stop(t0+d+.03);
+}
+function sndHiss(){
+  const a=audio();if(!a)return;
+  const t0=a.currentTime,d=.75,n=a.sampleRate*d|0,buf=a.createBuffer(1,n,a.sampleRate),x=buf.getChannelData(0);
+  for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=buf;bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(3200,t0);bp.frequency.linearRampToValueAtTime(4800,t0+.12);bp.frequency.linearRampToValueAtTime(3600,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.55,t0+.02);g.gain.exponentialRampToValueAtTime(.3,t0+.25);g.gain.setValueAtTime(.3,t0+.45);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  s.connect(bp);bp.connect(g);g.connect(OUT);s.start(t0);s.stop(t0+d+.02);
+  const o=a.createOscillator(),lp=a.createBiquadFilter(),h=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(95,t0);o.frequency.linearRampToValueAtTime(80,t0+d);lp.type='lowpass';lp.frequency.value=500;
+  h.gain.setValueAtTime(0,t0);h.gain.linearRampToValueAtTime(.12,t0+.05);h.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(lp);lp.connect(h);h.connect(OUT);o.start(t0);o.stop(t0+d+.03);
+}
+
+/* ---------- arranque ---------- */
+route();
+if($('veil').hidden)setTimeout(()=>petSay('hello','¡Hola! Elige un juego',2200),500);
+chat(500+2200*2+3000); // después del saludo empieza a proponer juegos
+
+/* ---------- service worker (solo en https) ---------- */
+// Su ámbito es solo esta página (./index.html): así nunca toca las páginas ni las cachés de los juegos,
+// que viven debajo en el mismo sitio y tienen su propio service worker.
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./index.html'}).catch(()=>{}));
+}
+}
+</script>
+</body>
+</html>

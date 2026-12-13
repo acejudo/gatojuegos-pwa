@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2fb0"/><stop offset="1" stop-color="#160f3d"/></linearGradient></defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <!-- cuatro fichas de colores (los juegos) y el gato asomando delante -->
+  <rect x="96" y="92" width="140" height="140" rx="32" fill="#ffd93a" transform="rotate(-8 166 162)"/>
+  <rect x="276" y="92" width="140" height="140" rx="32" fill="#ff6fae" transform="rotate(7 346 162)"/>
+  <rect x="80" y="250" width="120" height="120" rx="30" fill="#3aa8ff" transform="rotate(6 140 310)"/>
+  <rect x="312" y="250" width="120" height="120" rx="30" fill="#2fbf5b" transform="rotate(-6 372 310)"/>
+  <g transform="translate(104 168) scale(4.75)">
+    <path d="M9 30 13 5 30 17z" fill="#f4efff"/><path d="M13 25 15 11 25 18z" fill="#ffadc6"/>
+    <path d="M55 30 51 5 34 17z" fill="#f4efff"/><path d="M51 25 49 11 39 18z" fill="#ffadc6"/>
+    <ellipse cx="32" cy="37" rx="25" ry="21" fill="#f4efff"/>
+    <g fill="#ffadc6" opacity=".6"><circle cx="15" cy="44" r="4"/><circle cx="49" cy="44" r="4"/></g>
+    <path d="M19 37q4-6 8 0M37 37q4-6 8 0" fill="none" stroke="#2a1f5c" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M29.8 41h4.4l-2.2 2.6z" fill="#ff7fa3"/>
+    <path d="M26.5 45q5.5 9 11 0z" fill="#ff6f91" stroke="#2a1f5c" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+</svg>

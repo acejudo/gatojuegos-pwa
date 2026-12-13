@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- Encaja: una pieza en T a punto de encajar en el hueco de la pila. Fondo opaco hasta los bordes (vale como maskable). -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#18245a"/><stop offset="1" stop-color="#070a1f"/></linearGradient>
+<g id="b"><rect x="3" y="3" width="58" height="58" rx="14"/><rect x="3" y="40" width="58" height="21" rx="10" fill="#000" opacity=".2"/><rect x="13" y="11" width="38" height="10" rx="5" fill="#fff" opacity=".35"/></g>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g fill="#2fd9c4"><use href="#b" x="160" y="104"/><use href="#b" x="224" y="104"/><use href="#b" x="288" y="104"/><use href="#b" x="224" y="168"/></g>
+<path d="M256 250v22" stroke="#fff" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>
+<g fill="#ff5ccf"><use href="#b" x="96" y="280"/><use href="#b" x="96" y="344"/><use href="#b" x="160" y="344"/></g>
+<g fill="#ffd93a"><use href="#b" x="352" y="280"/><use href="#b" x="352" y="344"/><use href="#b" x="288" y="344"/></g>
+</svg>
