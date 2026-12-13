@@ -1,5 +1,5 @@
 // Sube el número de versión cada vez que cambies algún archivo publicado
-const CACHE = 'gatojuegos-v2';
+const CACHE = 'gatojuegos-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './baloo2-latin.woff2',
   './iconos/adivinanzas.svg', './capturas/adivinanzas.webp', './iconos/adivina.svg', './capturas/adivina.webp', './iconos/arquero.svg', './capturas/arquero.webp', './iconos/conquista.svg', './capturas/conquista.webp', './iconos/cuadritos.svg', './capturas/cuadritos.webp', './iconos/encaja.svg', './capturas/encaja.webp', './iconos/parejas.svg', './capturas/parejas.webp', './iconos/sudoku.svg', './capturas/sudoku.webp', './iconos/trasvase.svg', './capturas/trasvase.webp', './iconos/volteo.svg', './capturas/volteo.webp'];
 // Gatojuegos vive en la raíz del sitio y los juegos debajo (/<repo>/), cada uno con su service worker.
