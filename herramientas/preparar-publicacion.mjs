@@ -43,7 +43,7 @@ if (headSw === null) {
   const headN = (headSw.match(/const CACHE = '[^']*?v(\d+)';/) || [])[1];
   // Cambios en archivos que llegan al jugador (no cuentan la documentación ni las herramientas).
   const changed = (git('status', '--porcelain') || '').split('\n').filter(Boolean).map(l => l.slice(3).trim())
-    .filter(f => !/^(CLAUDE\.md|README\.md|herramientas\/|\.gitignore|\.gitattributes)/.test(f) && f !== 'sw.js');
+    .filter(f => !/^(CLAUDE\.md|README\.md|herramientas\/|skill\/|_config\.yml|\.gitignore|\.gitattributes)/.test(f) && f !== 'sw.js');
   const swCode = s => s.replace(/const CACHE = '[^']*';/, '');
   const swChanged = swCode(sw) !== swCode(headSw);
   if (!changed.length && !swChanged) console.log(`· Sin cambios publicados: CACHE sigue en ${prefix}v${n}.`);

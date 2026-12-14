@@ -23,6 +23,7 @@ Todo `acejudo.github.io` es un mismo origen y esta página lo comparte con todos
 - **ficha**: se abre con `#id` en la dirección (`hashchange`): el Atrás del móvil la cierra y se puede enlazar directamente (`acejudo.github.io/gatojuegos-pwa/#parejas`). Captura, etiquetas, ¡Jugar! (enlace a `/<repo>/`) y compartir. En móvil la captura se limita a `34vh` para que ¡Jugar! se vea sin desplazar.
 - **compartir**: `navigator.share` y, si no hay, copia el enlace.
 - **instalar**: pestañas iPhone/iPad y Android (se elige sola según el sistema); botón "Instalar Gatojuegos" con `beforeinstallprompt` en Chrome; "¿Problemas?" con los casos conocidos (progreso aparte en la app, iPhone en silencio, Android antiguo con "Unable to get provider").
+- **haz los tuyos** (`#crea`): tras "Instalar", una caja que presenta la skill y enlaza a `github.com/acejudo/gatojuegos-pwa/tree/main/skill` (pestaña nueva). Es solo marcado: no toca el script ni el CSS.
 - **gato**: la misma mascota y reacciones que en los juegos (saluda, se alegra al elegir, se duerme, se enfada si lo tocas 4 veces seguidas), con maullido y bufido sintetizados.
 - **charla del gato** (`chat()`/`talk()`): cuando el bocadillo se oculta, a los 3–5 s propone un juego con una frase de `cat`; tocar el bocadillo abre su ficha. No repite ninguno de los últimos 4 juegos. Calla con la ficha abierta, con la pestaña oculta o si el gato no se ve (IntersectionObserver), y no interrumpe otra reacción. Tras 8 propuestas sin que lo toquen se duerme; al tocarlo despierta y vuelve a hablar.
 
@@ -33,6 +34,17 @@ Se sacan con Chrome headless como un móvil (390×780, `deviceScaleFactor` 2, We
 ## Probar
 
 Local: hace falta servir Gatojuegos en la raíz y los juegos debajo, como en GitHub (copia en el scratchpad con los archivos de `git ls-files` de cada juego). Comprobar portada a 390 y 1000 px, una ficha vertical y la de Arquero (horizontal), Atrás, compartir, ¡Jugar! y `Page.getInstallabilityErrors`.
+
+## Skill pública (`skill/`)
+
+`skill/juego-web-pwa/` es una copia para descargar de la skill `~/.claude/skills/juego-web-pwa`, sin datos personales:
+- el paso de añadir el juego a Gatojuegos es genérico;
+- trae `scripts/cdp-check.mjs` (copiado de `endurecer-web-github`) para no depender de otra skill;
+- no tiene frases sobre lo que pidió el usuario.
+
+`_config.yml` la excluye de GitHub Pages: la plantilla no se publica como web en el mismo origen que los juegos. `preparar-publicacion.mjs` no cuenta `skill/` ni `_config.yml` como cambios publicados.
+
+Para actualizarla, vuelve a copiar la skill y repite esos cambios. Después, `grep -rniE "acejudo|Proyectos|gmail|endurecer" skill/` no debe encontrar nada fuera de `skill/README.md` y `skill/LICENSE`.
 
 ## Decisiones tomadas
 

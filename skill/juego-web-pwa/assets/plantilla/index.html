@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="__COLOR_TEMA__">
+<meta name="description" content="__DESCRIPCION__">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>__NOMBRE__</title>
+<!-- Si se aloja una fuente: <link rel="preload" href="fuente.woff2" as="font" type="font/woff2" crossorigin> -->
+<style>
+/* Fuente alojada (opcional): @font-face{font-family:"Mi Fuente";font-weight:400 800;font-display:swap;src:url(fuente.woff2) format("woff2")} */
+:root{color-scheme:dark;--bg:__COLOR_TEMA__;--bg2:__COLOR_FONDO__;--ink:#f3f1ff;--dim:#a9a3d6;--panel:#1f1850;--edge:rgba(255,255,255,.16);--accent:#ffd93a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important} /* sin esto, los .veil con display:grid no se ocultan */
+html,body{height:100%;margin:0}
+body{background:linear-gradient(170deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{position:relative;z-index:6;display:flex;align-items:center;gap:10px;padding:14px max(4vw,14px) 6px;max-width:980px;width:100%;margin:0 auto}
+.lvl{flex:0 1 auto}
+.lvl h1{font:800 clamp(28px,6vw,40px)/1 system-ui,sans-serif;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl p{margin:2px 0 0;color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;gap:6px;flex:none;margin-left:auto}
+.ib.arm{background:#5a1630;border-color:#ff3b4e} /* Reiniciar esperando el segundo toque */
+/* mascota: gato en SVG a la derecha del título; data-f elige la cara mostrando u ocultando sus partes (ver references/mascota.md de la skill) */
+.petw{position:relative;flex:none}
+.pet{width:42px;height:42px;cursor:pointer;touch-action:manipulation;transform-origin:50% 90%}
+.pet svg{width:100%;height:100%;display:block;overflow:visible}
+.pet .v{display:none}
+.pet[data-f=idle] :is(.c-eo,.c-mw),.pet[data-f=hello] :is(.c-eh,.c-mo),.pet[data-f=happy] :is(.c-eh,.c-mo),.pet[data-f=party] :is(.c-eh,.c-mo,.c-st),.pet[data-f=worried] :is(.c-eo,.c-br,.c-mf,.c-sw),.pet[data-f=think] :is(.c-el,.c-mr),.pet[data-f=sleep] :is(.c-ec,.c-mw,.c-z){display:inline}
+.pet[data-f=angry] .c-an{display:inline}
+.pet[data-f=angry]{animation:hiss .08s linear 10 alternate} /* tiembla mientras bufa */
+@keyframes hiss{from{transform:translateX(-1.5px) rotate(-3deg)}to{transform:translateX(1.5px) rotate(3deg)}}
+.pet[data-f=angry] .c-ear{animation:none;transform:rotate(-13deg) translateY(1px)} /* orejas aplastadas hacia atrás */
+.pet[data-f=angry] .c-ear+.c-ear{transform:rotate(13deg) translateY(1px)}
+.pet .c-ag{transform-box:fill-box;transform-origin:center;animation:throb .45s ease-in-out infinite alternate}
+@keyframes throb{to{transform:scale(1.3)}}
+.pet .c-eo{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.pet .c-ear{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 7s infinite}
+@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(4deg)}}
+.pet.hop{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{30%{transform:translateY(-9px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.pet[data-f=hello]{animation:tilt 1s ease-in-out}
+@keyframes tilt{25%{transform:rotate(-10deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-5deg)}}
+.pet .c-z{animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-8px)}}
+.say{position:absolute;left:2px;top:calc(100% + 8px);background:#f4efff;color:#2a1f5c;font:700 15px/1.2 system-ui,sans-serif;padding:7px 12px;border-radius:12px;border:2px solid var(--say,#f4efff);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px) scale(.9);transform-origin:16px 0;transition:opacity .18s,transform .18s;pointer-events:none}
+.say::before{content:"";position:absolute;left:14px;top:-7px;border:6px solid transparent;border-top:0;border-bottom:7px solid var(--say,#f4efff)}
+.say.on{opacity:1;transform:none}
+@media(max-width:374px){.pet{width:34px;height:34px}}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:rgba(255,255,255,.07);color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.ib:active{transform:scale(.92)}
+.ib:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ib:disabled{opacity:.35;cursor:default}
+main{flex:1;position:relative;min-height:0;overflow:hidden}
+#board{position:absolute;inset:8px max(4vw,12px) 16px;display:grid;place-content:center;gap:10px}
+.cell{border-radius:16px;background:rgba(255,255,255,.08);border:1px solid var(--edge);cursor:pointer;transition:background .2s,transform .2s}
+.cell.on{background:var(--c);transform:scale(.94)}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:#2a2166;border:1px solid var(--edge);padding:10px 16px;border-radius:14px;transition:.25s;z-index:20;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.veil{position:fixed;inset:0;z-index:30;background:rgba(5,3,20,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.card{width:min(380px,100%);background:var(--panel);border:1px solid var(--edge);border-radius:24px;padding:24px;position:relative}
+.card h2{font:800 32px/1.05 system-ui,sans-serif;margin:0 0 6px}
+.card p{margin:0 0 18px;color:var(--dim)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--edge)}
+.row label,.row .lbl{flex:1}
+.row small{display:block;color:var(--dim);font-size:13px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:#8b4dff}
+.sw:checked::after{transform:translateX(22px)}
+.sm{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.1);color:var(--ink);font-size:15px;cursor:pointer}
+.sm.warn{background:#5a1630;border-color:#ff3b4e}
+.x{position:absolute;top:12px;right:12px}
+/* tarjeta de victoria y explosión de gotas */
+.big{display:block;width:100%;height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffe36a,#ffbf1f);color:#2a1a00;font:800 21px system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 0 #b37d00}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b37d00}
+.drop{position:fixed;z-index:31;width:12px;height:12px;border-radius:50% 50% 50% 0;pointer-events:none;animation:fly 1.1s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes fly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.4) rotate(220deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}.pet,.pet *{animation:none!important}.drop{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="lvl"><h1 id="title">__NOMBRE__</h1><p id="sub">0 movimientos</p></div>
+    <div class="petw" id="petw">
+      <div class="pet" id="pet" data-f="idle" role="img" aria-label="Gato mascota">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <g class="c-ear"><path d="M9 30 13 5 30 17z" fill="#f4efff"/><path d="M13 25 15 11 25 18z" fill="#ffadc6"/></g>
+          <g class="c-ear"><path d="M55 30 51 5 34 17z" fill="#f4efff"/><path d="M51 25 49 11 39 18z" fill="#ffadc6"/></g>
+          <ellipse cx="32" cy="37" rx="25" ry="21" fill="#f4efff"/>
+          <g fill="#ffadc6" opacity=".55"><circle cx="15" cy="44" r="4"/><circle cx="49" cy="44" r="4"/></g>
+          <path d="M1 38h11M2 45l10-2.5M63 38H52M62 45l-10-2.5" stroke="#b9b0dc" stroke-width="1.4" stroke-linecap="round"/>
+          <g class="v c-eo" fill="#2a1f5c"><ellipse cx="23" cy="35" rx="3.4" ry="4.4"/><ellipse cx="41" cy="35" rx="3.4" ry="4.4"/><circle cx="24.3" cy="33.3" r="1.2" fill="#fff"/><circle cx="42.3" cy="33.3" r="1.2" fill="#fff"/></g>
+          <path class="v c-eh" d="M19 37q4-6 8 0M37 37q4-6 8 0" fill="none" stroke="#2a1f5c" stroke-width="2.6" stroke-linecap="round"/>
+          <path class="v c-ec" d="M19 35q4 4 8 0M37 35q4 4 8 0" fill="none" stroke="#2a1f5c" stroke-width="2.4" stroke-linecap="round"/>
+          <g class="v c-el" fill="#2a1f5c"><ellipse cx="25.5" cy="33" rx="3.2" ry="4.2"/><ellipse cx="43.5" cy="33" rx="3.2" ry="4.2"/></g>
+          <path class="v c-br" d="M17.5 30.5l7.5-3M46.5 30.5l-7.5-3" stroke="#2a1f5c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M29.8 41h4.4l-2.2 2.6z" fill="#ff7fa3"/>
+          <path class="v c-mw" d="M27 45q2.5 3 5 0q2.5 3 5 0" fill="none" stroke="#2a1f5c" stroke-width="1.8" stroke-linecap="round"/>
+          <path class="v c-mo" d="M26.5 45q5.5 9 11 0z" fill="#ff6f91" stroke="#2a1f5c" stroke-width="1.6" stroke-linejoin="round"/>
+          <path class="v c-mf" d="M28 48.5q4-4 8 0" fill="none" stroke="#2a1f5c" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse class="v c-mr" cx="33" cy="47.5" rx="2.2" ry="2.6" fill="#2a1f5c"/>
+          <g class="v c-an"><path d="M19.5 32.5 26.5 35.2Q26.5 39.5 23 39.5 19.5 39.5 19.5 35z M44.5 32.5 37.5 35.2Q37.5 39.5 41 39.5 44.5 39.5 44.5 35z" fill="#2a1f5c"/><path d="M16.5 28.5l10 4M47.5 28.5l-10 4" stroke="#2a1f5c" stroke-width="2.6" stroke-linecap="round"/><path d="M25.5 46.5q6.5-4 13 0q-1.5 5.5-6.5 5.5t-6.5-5.5z" fill="#2a1f5c" stroke="#2a1f5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M27.6 45.6l1.3 3 1.2-3.6zM36.4 45.6l-1.3 3-1.2-3.6z" fill="#fff"/><path class="c-ag" d="M-1 17q3 .5 3-2.5M7 17q-3 .5-3-2.5M-1 21q3-.5 3 2.5M7 21q-3-.5-3 2.5" fill="none" stroke="#ff4d5e" stroke-width="2.2" stroke-linecap="round"/></g>
+          <path class="v c-sw" d="M55 20q3.5 5.5 0 8q-3.5-2.5 0-8z" fill="#7cc8ff"/>
+          <g class="v c-st" fill="#ffd93a"><path d="M3 4l1.6 3.4L8 9 4.6 10.6 3 14l-1.6-3.4L-2 9l3.4-1.6z"/><path d="M61 0l1.3 2.7L65 4l-2.7 1.3L61 8l-1.3-2.7L57 4l2.7-1.3z"/></g>
+          <text class="v c-z" x="51" y="9" fill="#cfc8ff" font-size="13" font-weight="800" font-family="system-ui,sans-serif">z</text>
+        </svg>
+      </div>
+      <div class="say" id="say" aria-live="polite"></div>
+    </div>
+    <div class="btns">
+      <button class="ib" id="bUndo" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button class="ib" id="bRestart" aria-label="Reiniciar" title="Reiniciar"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="ib" id="bSet" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    </div>
+  </header>
+  <main><div id="board"></div></main>
+</div>
+
+<div class="veil" id="win" hidden>
+  <div class="card"><h2 id="winT">¡Completado!</h2><p id="winP"></p><button class="big" id="bNext">Jugar otra vez</button></div>
+</div>
+
+<div class="veil" id="set" hidden>
+  <div class="card">
+    <button class="ib x" id="bClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2>Ajustes</h2>
+    <p>Deshacer viene activado.</p>
+    <div class="row"><label for="oUndo">Botón deshacer<small>Retrocede movimientos</small></label><input type="checkbox" class="sw" id="oUndo"></div>
+    <div class="row"><label for="oPet">Mascota<small>Un gato que reacciona a tus jugadas</small></label><input type="checkbox" class="sw" id="oPet"></div>
+    <div class="row"><label for="oSound">Sonido<small>Efectos al jugar y al ganar</small></label><input type="checkbox" class="sw" id="oSound"></div>
+    <div class="row"><div class="lbl">Progreso<small>Borra la partida guardada</small></div><button class="sm" id="bReset">Empezar de cero</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- constantes ---------- */
+const KEY='__SLUG__-v1',RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLORS=['#ff3b4e','#ffd93a','#13b85a','#3aa8ff','#8b4dff','#ff5ccf'];
+const N=9; // EJEMPLO: casillas del tablero. Sustituye todo lo marcado como EJEMPLO por el juego real.
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,30):ms));
+const el=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e};
+let S=null,busy=false;
+
+/* ---------- reglas (funciones puras sobre el estado) ---------- */
+// EJEMPLO: cada casilla guarda un índice de color o -1 (apagada).
+const toggle=(cells,i)=>cells.map((c,j)=>j===i?(c<0?i%COLORS.length:-1):c);
+const won=cells=>cells.every(c=>c>=0);
+
+/* ---------- estado y guardado ---------- */
+function fresh(opts){return{cells:Array(N).fill(-1),hist:[],moves:0,opts:opts||{undo:true,pet:true,sound:true}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,hist:S.hist.slice(-300)}))}catch(e){}}
+/* Lo guardado se valida campo a campo y se reconstruye: otras páginas del mismo usuario.github.io comparten localStorage. */
+const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+const okCells=c=>Array.isArray(c)&&c.length===N&&c.every(x=>int(x,-1,COLORS.length-1));
+function check(d){
+  if(!d||typeof d!=='object'||!okCells(d.cells))return null;
+  const hist=Array.isArray(d.hist)&&d.hist.every(okCells)?d.hist.map(h=>h.slice()):[];
+  const o=d.opts&&typeof d.opts==='object'?d.opts:{};
+  return{cells:d.cells.slice(),hist:hist.slice(-300),moves:int(d.moves,0,1e9)?d.moves:0,opts:{undo:o.undo!==false,pet:o.pet!==false,sound:o.sound!==false}};
+}
+function load(){try{const d=check(JSON.parse(localStorage.getItem(KEY)||'null'));if(d)return d}catch(e){}return fresh()}
+
+/* ---------- dibujo (createElement + CSSOM: nada de HTML como texto ni style="…") ---------- */
+function render(){
+  const b=$('board'),side=Math.floor(Math.min(b.clientWidth,b.clientHeight)/3)-10;
+  b.style.gridTemplateColumns=`repeat(3,${side}px)`;
+  b.replaceChildren(...S.cells.map((c,i)=>{
+    const e=el('button','cell'+(c>=0?' on':''));e.dataset.i=i;e.setAttribute('aria-label','Casilla '+(i+1));
+    e.style.width=e.style.height=side+'px';if(c>=0)e.style.setProperty('--c',COLORS[c]);
+    return e;
+  }));
+  $('sub').textContent=`${S.moves} movimientos`;
+  $('bUndo').hidden=!S.opts.undo;$('bUndo').disabled=!S.hist.length;
+  $('petw').hidden=!S.opts.pet;
+  fit();
+}
+/* Si el título o la línea de debajo no caben (pantalla estrecha, muchos botones), se reduce su letra sin partir la línea. */
+function fit(){
+  for(const[e,min]of[[$('title'),20],[$('sub'),10]]){
+    e.style.fontSize='';let s=parseFloat(getComputedStyle(e).fontSize);
+    while(e.scrollWidth>e.clientWidth&&s>min){s-=1;e.style.fontSize=s+'px'}
+  }
+  // El gato se centra con la línea del título, no con el bloque título + subtítulo.
+  const pw=$('petw');pw.style.transform='';
+  if(!pw.hidden){const a=$('title').getBoundingClientRect(),b=pw.getBoundingClientRect();pw.style.transform=`translateY(${Math.round(a.top+a.height/2-(b.top+b.height/2))}px)`}
+}
+document.fonts?.ready.then(fit);
+
+/* ---------- interacción ---------- */
+// Todo lo que cambie S empieza con if(busy)return; para no mezclar estados durante una animación.
+async function play(i){
+  if(busy)return;busy=true;
+  S.hist.push(S.cells.slice());S.cells=toggle(S.cells,i);S.moves++;
+  sndTap(S.moves); // EJEMPLO: sonido de cada jugada (en Trasvase, burbujas que suben de tono al llenarse el bote)
+  render();save();
+  await wait(200); // aquí irían las animaciones
+  busy=false;
+  quiet++; // movimientos desde la última frase del gato
+  // Prioridad: victoria > atasco > buen movimiento > casi > ánimo cada pocos pasos.
+  if(won(S.cells)){petSay('party',pick(PH.party),2400);setTimeout(win,450)}
+  else if(S.cells[i]>=0&&S.cells.filter(c=>c>=0).length%3===0){sndGood();petSay('happy',pick(PH.happy),1600,COLORS[S.cells[i]])} // EJEMPLO: buen movimiento del juego real
+  else if(quiet>=quietMax)petSay('hello',pick(PH.cheer),1600);
+}
+$('board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)play(+c.dataset.i)});
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+/* Reiniciar pide un segundo toque en 3 s si hay progreso que perder; tocar cualquier otra cosa lo cancela. */
+let armT=0;
+function disarm(){clearTimeout(armT);armT=0;$('bRestart').classList.remove('arm')}
+$('bRestart').addEventListener('click',()=>{
+  if(busy)return;
+  if(S.moves>0&&!armT){$('bRestart').classList.add('arm');toast('Toca otra vez para reiniciar');petSay('worried','',3000);armT=setTimeout(disarm,3000);return}
+  const had=S.moves>0;disarm();$('toast').classList.remove('on');S=fresh(S.opts);render();save();
+  if(had)petSay('hello','¡De nuevo!');
+});
+addEventListener('pointerdown',e=>{if(armT&&!e.target.closest('#bRestart'))disarm()},true);
+$('bUndo').addEventListener('click',()=>{if(busy||!S.hist.length)return;S.cells=S.hist.pop();S.moves=Math.max(0,S.moves-1);render();save()});
+
+/* ---------- victoria ---------- */
+// Tarjeta con el resultado y una explosión de gotas de los colores del juego. Textos con textContent; posición de cada gota por CSSOM.
+function win(){
+  sndWin();
+  $('winT').textContent='¡Completado!';
+  $('winP').textContent=`En ${S.moves} movimientos.`; // EJEMPLO: con niveles, "¡Nivel N completado!" y qué trae el siguiente
+  $('win').hidden=false;
+  if(RM)return;
+  const cx=innerWidth/2,cy=innerHeight/2-60;
+  for(let i=0;i<28;i++){
+    const d=el('div','drop'),ang=Math.random()*Math.PI*2,dist=120+Math.random()*180;
+    d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=COLORS[i%COLORS.length];
+    d.style.setProperty('--dx',Math.cos(ang)*dist+'px');d.style.setProperty('--dy',Math.sin(ang)*dist+80+'px');
+    document.body.append(d);setTimeout(()=>d.remove(),1200);
+  }
+}
+$('bNext').addEventListener('click',()=>{$('win').hidden=true;S=fresh(S.opts);render();save();petSay('hello',pick(['¡Otra!','¡Vamos allá!']))}); // EJEMPLO: con niveles, pasar al siguiente
+
+/* ---------- ajustes ---------- */
+$('bSet').addEventListener('click',()=>{if(busy)return;$('oUndo').checked=S.opts.undo;$('oPet').checked=S.opts.pet;$('oSound').checked=S.opts.sound;$('bReset').textContent='Empezar de cero';$('bReset').classList.remove('warn');$('set').hidden=false});
+$('bClose').addEventListener('click',()=>{$('set').hidden=true});
+$('set').addEventListener('click',e=>{if(e.target.id==='set')$('set').hidden=true});
+$('oUndo').addEventListener('change',e=>{S.opts.undo=e.target.checked;render();save()});
+$('oPet').addEventListener('change',e=>{S.opts.pet=e.target.checked;$('pet').dataset.f='idle';$('say').classList.remove('on');render();save()});
+$('oSound').addEventListener('change',e=>{S.opts.sound=e.target.checked;save();if(S.opts.sound){audio(true);sndGood()}}); // al activarlo suena una muestra
+$('bReset').addEventListener('click',e=>{if(busy)return;const b=e.currentTarget;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='¿Seguro? Toca otra vez';return}$('set').hidden=true;S=fresh(S.opts);render();save();petSay('hello','¡Vamos allá!')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('set').hidden=true});
+
+/* ---------- mascota ---------- */
+// Caras (data-f en #pet): idle, hello, happy, party, worried, think, sleep, angry (al tocarlo muchas veces seguidas). Frases al azar (no usar este azar para la lógica del juego).
+const PH={happy:['¡Bien!','¡Genial!','¡Eso es!','¡Prrr!'],party:['¡Lo has conseguido!','¡Miau-ravilloso!','¡Campeón!'],think:['Mmm… mira ese','Prueba este'],pat:['¡Miau!','¡Prrr!','¡Miau, miau!'],angry:['¡Fffff! ¡Déjame!','¡Ya vale! ¡Fffff!','¡Grrr! ¡Basta ya!'],almost:['¡Ya casi!','¡Casi casi!'],cheer:['¡Sigue así!','¡Vas bien!','Mmm, interesante…','¡Ánimo!','¡Me gusta!','¡Buena!']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let petT=0,sayT=0,napT=0;
+// Ánimo cada pocos pasos: si pasan quietMax movimientos (5–8, al azar) sin que el gato diga nada, comenta algo.
+let quiet=0,quietMax=5;
+function petSay(face,msg,ms=1800,color){
+  if(!S.opts.pet)return;
+  const p=$('pet'),b=$('say');
+  p.dataset.f=face;p.classList.remove('hop');
+  if(face==='happy'||face==='party'){void p.offsetWidth;p.classList.add('hop')}
+  clearTimeout(petT);petT=setTimeout(()=>{p.dataset.f='idle';p.classList.remove('hop')},ms);
+  clearTimeout(sayT);
+  if(msg){quiet=0;quietMax=5+Math.floor(Math.random()*4);b.textContent=msg;if(color)b.style.setProperty('--say',color);else b.style.removeProperty('--say');b.classList.add('on');sayT=setTimeout(()=>b.classList.remove('on'),ms*2)} // el texto se queda el doble que la cara, para leerlo con calma
+  else b.classList.remove('on');
+  nap();
+}
+// Tras 40 s sin tocar nada se duerme; el siguiente toque lo despierta.
+function nap(){clearTimeout(napT);napT=setTimeout(()=>{if(S.opts.pet&&$('pet').dataset.f==='idle')$('pet').dataset.f='sleep'},40000)}
+addEventListener('pointerdown',e=>{if($('pet').dataset.f==='sleep'&&!e.target.closest('#pet'))petSay('hello','¡Ay! Me había dormido');else nap()},true);
+// Toques al gato: maúlla. Si lo tocan 4 veces en menos de 1,5 s, bufa y se enfada 3,5 s
+// (no hace caso a más toques); luego vuelve a la cara normal y se quita el bocadillo.
+let pats=[],angryT=0;
+$('pet').addEventListener('click',()=>{
+  const n=performance.now();if(n<angryT)return;
+  pats=pats.filter(t=>n-t<1500);pats.push(n);
+  if(pats.length>=4&&S.opts.pet){
+    pats=[];angryT=n+3500;const m=pick(PH.angry);petSay('angry',m,3500);sndHiss();
+    setTimeout(()=>{const b=$('say');if(b.textContent===m)b.classList.remove('on')},3500);return;
+  }
+  petSay('happy',pick(PH.pat),1400);sndMeow();
+});
+
+/* ---------- sonido ---------- */
+// Todo sintetizado con Web Audio: sin archivos, funciona sin conexión y no afecta a la CSP (ver references/sonido.md de la skill).
+// Los móviles solo dejan sonar tras un toque: el contexto se crea en el primer pointerdown, nunca antes.
+let AC=null,OUT=null;
+function audio(make){
+  if(!S.opts.sound)return null;
+  if(!AC){
+    if(!make)return null;
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    AC=new C();OUT=AC.createGain();OUT.gain.value=.9;OUT.connect(AC.destination);
+  }
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+addEventListener('pointerdown',()=>audio(true),true);
+// Un tono con envolvente: frecuencia f (que puede ir hacia f2), empieza en t (s), dura d (s), volumen v.
+function tone(f,{f2,t=0,d=.12,type='sine',v=.25}={}){
+  const a=audio();if(!a)return;
+  const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;
+  o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0008,t0+d);
+  o.connect(g);g.connect(OUT);o.start(t0);o.stop(t0+d+.03);
+}
+// EJEMPLO: cada jugada, un "blip" que sube un poco de tono con el progreso. Sustitúyelo por el sonido propio del juego.
+function sndTap(n){const f=330*Math.pow(2,(n%12)/12);tone(f,{f2:f*1.5,d:.08,v:.2})}
+// Buen movimiento: "plop" y nota brillante.
+function sndGood(){tone(700,{f2:140,d:.08,v:.35});tone(1568,{t:.09,d:.5,type:'triangle',v:.12});tone(2349,{t:.09,d:.4,type:'triangle',v:.06})}
+// Victoria: arpegio ascendente.
+function sndWin(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,{t:i*.09,d:.45,type:'triangle',v:.16}))}
+// Movimiento no válido: golpecito grave.
+function sndBad(){tone(150,{f2:90,d:.13,v:.3})}
+// Maullido de la mascota: sierra filtrada con un filtro que va de "i" a "au" y tono que sube y baja.
+function sndMeow(){
+  const a=audio();if(!a)return;
+  const t0=a.currentTime,d=.5,o=a.createOscillator(),bp=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(520,t0);o.frequency.linearRampToValueAtTime(820,t0+.13);o.frequency.linearRampToValueAtTime(560,t0+d);
+  bp.type='bandpass';bp.Q.value=5;bp.frequency.setValueAtTime(1700,t0);bp.frequency.linearRampToValueAtTime(2300,t0+.12);bp.frequency.linearRampToValueAtTime(900,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.05);g.gain.setValueAtTime(.5,t0+.3);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(bp);bp.connect(g);g.connect(OUT);o.start(t0);o.stop(t0+d+.03);
+}
+// Bufido: ruido por un paso banda agudo ("kkhhh") que arranca de golpe y un gruñido grave muy flojo debajo. Suena al enfadar al gato.
+function sndHiss(){
+  const a=audio();if(!a)return;
+  const t0=a.currentTime,d=.75,n=a.sampleRate*d|0,buf=a.createBuffer(1,n,a.sampleRate),x=buf.getChannelData(0);
+  for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=buf;bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(3200,t0);bp.frequency.linearRampToValueAtTime(4800,t0+.12);bp.frequency.linearRampToValueAtTime(3600,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.55,t0+.02);g.gain.exponentialRampToValueAtTime(.3,t0+.25);g.gain.setValueAtTime(.3,t0+.45);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  s.connect(bp);bp.connect(g);g.connect(OUT);s.start(t0);s.stop(t0+d+.02);
+  const o=a.createOscillator(),lp=a.createBiquadFilter(),h=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(95,t0);o.frequency.linearRampToValueAtTime(80,t0+d);lp.type='lowpass';lp.frequency.value=500;
+  h.gain.setValueAtTime(0,t0);h.gain.linearRampToValueAtTime(.12,t0+.05);h.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(lp);lp.connect(h);h.connect(OUT);o.start(t0);o.stop(t0+d+.03);
+}
+
+/* ---------- arranque ---------- */
+S=load();render();save();
+if(won(S.cells))setTimeout(win,300); // si se cerró la app con la partida ganada
+else setTimeout(()=>petSay('hello','¡Hola!',2200),500);
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!busy)render()},80)}).observe($('board'));
+
+/* ---------- service worker (solo en https) ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+}
+</script>
+</body>
+</html>

@@ -17,6 +17,10 @@ Los juegos viven cada uno en su repositorio y en su dirección (`https://acejudo
 3. Las dos rutas en `FILES` de `sw.js`.
 4. `node herramientas/preparar-publicacion.mjs`, commit y push.
 
+## Hazte tus propios juegos
+
+En [`skill/`](skill/) está la skill de Claude Code con la que están hechos estos juegos. Allí se explica cómo instalarla.
+
 ## Detalles
 
 - No hay anuncios, analítica ni peticiones a terceros.

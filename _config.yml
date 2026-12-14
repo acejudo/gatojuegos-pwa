@@ -1,0 +1,4 @@
+# GitHub Pages: la carpeta skill/ es para descargar desde el repositorio, no para servirla como web.
+# Así la plantilla (un index.html sin CSP) no queda publicada en el mismo origen que los juegos.
+exclude:
+  - skill
